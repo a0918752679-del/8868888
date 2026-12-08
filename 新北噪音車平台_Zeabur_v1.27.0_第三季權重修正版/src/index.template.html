@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><base href="/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新北市噪音車決策平台</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+:root{
+  --bg:#07111f;--panel:#0a1726f4;--panel2:#0c1f33ee;--card:#10243ad9;--line:#7fb8d633;
+  --txt:#f2f7fb;--mut:#9fb3c4;--cyan:#5cc9ea;--blue:#5e9ced;--green:#43d294;--purple:#a68cff;
+  --orange:#f2ad55;--red:#ef5b75;--gold:#f0cf78;--shadow:0 18px 48px #0007;
+}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:radial-gradient(circle at 18% 0%,#102b46 0%,#07111f 45%,#020914 100%);color:var(--txt);font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif;overflow:hidden}.app{height:100vh;display:grid;grid-template-columns:420px 1fr;transition:.25s ease}.side{z-index:1100;background:linear-gradient(180deg,#0b1d31fb,#071522f6 58%,#04101cf4);border-right:1px solid var(--line);box-shadow:var(--shadow);overflow:auto;padding:16px 14px 22px}.side::-webkit-scrollbar,.rankList::-webkit-scrollbar{width:8px}.side::-webkit-scrollbar-thumb,.rankList::-webkit-scrollbar-thumb{background:#5bbfff66;border-radius:999px}.brand{display:flex;gap:12px;align-items:center;margin-bottom:12px}.logo{width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#113f64,#06131f);border:1px solid #abecff88;box-shadow:0 10px 26px #0006;display:grid;place-items:center;font-size:27px}.brand h1{font-size:19px;margin:0;letter-spacing:.5px}.brand p{font-size:12px;color:var(--mut);margin:4px 0 0;line-height:1.45}.toolbar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}.btn{border:1px solid #78c8ff66;background:linear-gradient(180deg,#245b84cc,#0e2c49dd);color:white;border-radius:12px;padding:9px 10px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px #0004;transition:.16s ease}.btn:hover{filter:brightness(1.14);transform:translateY(-1px)}.btn.gray{background:#ffffff12}.btn.red{background:linear-gradient(180deg,#bd3e58,#682236)}.btn.green{background:linear-gradient(180deg,#1f9d74,#115b47)}.btn.full{width:100%;margin-top:8px}.quick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.quick .btn{font-size:12px;padding:9px 6px}.searchBox{display:flex;gap:8px;background:#ffffff0d;border:1px solid var(--line);border-radius:16px;padding:7px;margin:10px 0}.searchBox input{flex:1;background:transparent;border:0;color:#fff;outline:0;font-size:14px}.searchBox button{border:0;border-radius:11px;background:#4bdcff22;color:#dbf8ff;padding:7px 10px;font-weight:900;cursor:pointer}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.kpi{border:1px solid var(--line);border-radius:16px;padding:11px;background:linear-gradient(145deg,#122d48c7,#071827cc);position:relative;overflow:hidden}.kpi:after{content:'';position:absolute;right:-20px;top:-20px;width:72px;height:72px;border-radius:50%;background:#4bdcff16}.kpi b{font-size:25px;text-shadow:0 0 15px #46d8ff75}.kpi span{display:block;font-size:12px;color:var(--mut);margin-top:2px}.section{border:1px solid var(--line);background:linear-gradient(160deg,#0b2237e6,#071827d6);border-radius:16px;margin:12px 0;padding:12px;box-shadow:0 8px 22px #00000020}.section summary{cursor:pointer;font-weight:900;color:#e4f9ff;list-style:none;display:flex;align-items:center;justify-content:space-between}.section summary::-webkit-details-marker{display:none}.section summary:after{content:'⌄';font-size:18px;color:var(--cyan)}.section[open] summary:after{content:'⌃'}h2{font-size:14px;margin:0 0 9px}.hint{font-size:12px;line-height:1.55;color:var(--mut)}.mut{color:var(--mut)}select,input[type=file],input[type=text]{width:100%;border:1px solid var(--line);background:#07182a;color:#fff;border-radius:12px;padding:9px;margin:6px 0 8px}.layerGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.layerCard{display:flex;gap:8px;align-items:center;padding:9px;border-radius:14px;background:#ffffff0c;border:1px solid #ffffff14;font-size:12px;cursor:pointer}.layerCard input{accent-color:var(--cyan)}.dot{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:0 0 12px currentColor;border:1px solid #effbff}.chiprow{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.chip{border:1px solid #ffffff22;border-radius:999px;padding:6px 9px;background:#ffffff0b;font-size:12px;color:#dceef8}.rankTools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.rankList{max-height:43vh;overflow:auto;margin-top:8px;padding-right:2px}.rankItem{display:grid;grid-template-columns:52px 1fr 64px;gap:10px;align-items:center;padding:10px 11px;border-radius:14px;background:#ffffff0a;border:1px solid #ffffff14;margin:7px 0;cursor:pointer;transition:.15s ease}.rankItem:hover{background:#5cc9ea16;transform:translateY(-1px);box-shadow:0 8px 20px #0004;border-color:#5cc9ea55}.rankItem.active{border-color:#ffdd87;background:#ffdd871a}.no{font-weight:900;line-height:1.2}.tag{font-size:11px;border:1px solid #fff3;border-radius:999px;padding:2px 6px;display:inline-block;margin-top:4px}.addr{font-size:12px;font-weight:800;line-height:1.35}.meta{font-size:11px;color:var(--mut);line-height:1.4}.score{text-align:right;color:var(--gold);font-weight:900}.status{position:absolute;z-index:920;left:456px;right:18px;top:14px;display:flex;gap:10px;align-items:center;pointer-events:none;transition:.25s ease}.pill{pointer-events:auto;background:#071827de;border:1px solid var(--line);border-radius:999px;padding:9px 13px;font-size:13px;backdrop-filter:blur(10px);box-shadow:0 8px 22px #0005}.pill strong{color:#fff}.mapBtn{pointer-events:auto;border:1px solid var(--line);background:#071827de;color:#fff;border-radius:14px;padding:10px 12px;font-weight:900;cursor:pointer}.hamb{display:none;position:absolute;z-index:1500;left:16px;top:16px;border:1px solid var(--line);background:#071827e8;color:#fff;border-radius:14px;padding:10px 13px;font-weight:900;box-shadow:0 10px 28px #0007}.collapsed .side{display:none}.collapsed .app{grid-template-columns:1fr}.collapsed .hamb{display:block}.collapsed .status{left:72px}.legend{position:absolute;right:16px;bottom:22px;z-index:900;width:292px;background:#071827dd;border:1px solid var(--line);border-radius:18px;padding:12px;backdrop-filter:blur(10px);box-shadow:var(--shadow)}.legend h3{margin:0 0 8px;font-size:13px}.lg{font-size:12px;color:#d3e7f2;display:flex;gap:8px;margin:6px 0;align-items:center}.legendToggle{position:absolute;right:18px;bottom:18px;z-index:950;border:1px solid var(--line);background:#071827e8;color:#fff;border-radius:999px;padding:9px 12px;font-weight:900;cursor:pointer;display:none}.legend.hidden{display:none}.legend.hidden + .legendToggle{display:block}.modal{position:absolute;inset:0;z-index:2000;background:#0009;display:none;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.modalCard{max-width:780px;width:min(780px,96vw);background:linear-gradient(160deg,#102b45,#071827);border:1px solid #7bd7ff66;border-radius:24px;padding:22px;box-shadow:0 24px 80px #000c}.modalCard h2{font-size:22px;margin:0 0 10px}.guideGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.guide{border:1px solid #ffffff18;border-radius:16px;padding:12px;background:#ffffff0a}.guide b{color:#eaffff}.guide p{color:var(--mut);font-size:13px;line-height:1.55;margin:7px 0 0}.leaflet-popup-content{font-family:'Microsoft JhengHei';font-size:13px}.tbl{width:100%;border-collapse:collapse;font-size:12px}.tbl td,.tbl th{border-bottom:1px solid #ffffff14;padding:6px;text-align:left}.pinDot{--pin:#46d8ff;position:relative;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 9%,var(--pin) 11% 68%,#06111f 70% 100%);border:1.5px solid #effbff;box-shadow:0 0 0 2px color-mix(in srgb,var(--pin),transparent 82%),0 0 7px color-mix(in srgb,var(--pin),transparent 45%)}.pinDot:after{content:'';position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:4.5px solid transparent;border-top-color:var(--pin);filter:drop-shadow(0 1px 1px #0008)}.dotLabel{font-size:8px;font-weight:900;color:#06111f;position:absolute;inset:0;display:grid;place-items:center}.monitorPinWrap{background:transparent;border:0}.target{animation:pulse 1.7s infinite}@keyframes pulse{0%,100%{filter:drop-shadow(0 0 1px #ef5b75)}50%{filter:drop-shadow(0 0 6px #ef5b75)}}.ntpc-district-boundary{filter:drop-shadow(0 0 3px rgba(75,205,255,.72));transition:stroke .16s ease,fill-opacity .16s ease}.ntpc-boundary-tooltip{background:#071827e8!important;border:1px solid #72d9ff88!important;color:#effbff!important;border-radius:9px!important;box-shadow:0 8px 22px #0008!important;font-weight:800!important;padding:5px 8px!important}.ntpc-boundary-tooltip:before{border-top-color:#72d9ff88!important}#map{height:100vh;background:#06111f}
+.importLaunch{font-size:14px;padding:12px 10px;box-shadow:0 0 0 1px #8fffff33,0 12px 26px #0ee69f22}.exportGrid{display:grid;grid-template-columns:1fr;gap:7px;margin-top:10px}.wizardModal{position:absolute;inset:0;z-index:2600;background:radial-gradient(circle at 20% 10%,#17476bcc,#020812e8 55%,#000d);display:none;align-items:center;justify-content:center;padding:22px}.wizardModal.show{display:flex}.wizardShell{width:min(1220px,97vw);height:min(820px,94vh);background:linear-gradient(155deg,#102b45f7,#071827f7 65%,#050d18f7);border:1px solid #82dfff7a;border-radius:28px;box-shadow:0 30px 100px #000d;display:grid;grid-template-columns:260px 1fr;overflow:hidden}.wizardSide{border-right:1px solid #ffffff18;background:#061421cc;padding:20px;display:flex;flex-direction:column;gap:13px}.wizardTitle{font-size:22px;font-weight:900;letter-spacing:.6px}.wizardSub{font-size:12px;color:var(--mut);line-height:1.55}.stepNav{display:grid;gap:9px;margin-top:8px}.stepBtn{border:1px solid #ffffff18;background:#ffffff0b;color:#dff7ff;border-radius:16px;padding:12px;text-align:left;font-weight:900;cursor:pointer}.stepBtn span{display:block;color:var(--mut);font-size:11px;font-weight:500;margin-top:4px}.stepBtn.active{background:linear-gradient(135deg,#1f88b955,#1dba8250);border-color:#6feaff88;box-shadow:0 10px 24px #0cf3ff18}.historyBox{margin-top:auto;border-top:1px solid #ffffff18;padding-top:12px}.historyList{display:grid;gap:8px;max-height:220px;overflow:auto;padding-right:4px}.historyItem{border:1px solid #ffffff18;background:#ffffff0a;border-radius:14px;padding:9px;font-size:11px;color:#d9edf6}.historyItem b{font-size:12px}.historyItem button{width:100%;margin-top:6px;border:1px solid #ffb1bf66;background:#ef5b7524;color:#fff;border-radius:10px;padding:6px;font-weight:800;cursor:pointer}.wizardMain{padding:22px;overflow:hidden;display:flex;flex-direction:column}.wizardTop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}.wizardTop h2{font-size:24px;margin:0 0 6px}.wizardClose{border:1px solid #ffffff2a;background:#ffffff12;color:#fff;border-radius:14px;padding:9px 12px;font-weight:900;cursor:pointer}.wizardContent{min-height:0;flex:1;overflow:auto;padding-right:4px}.wizardStep{display:none}.wizardStep.active{display:block}.dropZone{height:260px;border:2px dashed #72eaff88;border-radius:28px;background:linear-gradient(145deg,#10365a99,#06142199);display:grid;place-items:center;text-align:center;position:relative;overflow:hidden}.dropZone.drag{background:#2ed3ff22;border-color:#b9fbff}.dropZone:before{content:'';position:absolute;inset:-60px;background:radial-gradient(circle,#5ee8ff22 0 8%,transparent 30%);animation:floatGlow 5s ease-in-out infinite}.dropInner{position:relative;z-index:1}.dropIcon{font-size:54px;margin-bottom:10px}.hiddenFile{display:none}.scanGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:16px 0}.scanCard{border:1px solid #ffffff18;background:#ffffff0b;border-radius:18px;padding:14px}.scanCard b{font-size:26px}.scanCard span{display:block;color:var(--mut);font-size:12px;margin-top:4px}.progress{height:13px;border-radius:999px;background:#ffffff12;overflow:hidden;border:1px solid #ffffff1c}.progress i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#43d294,#5cc9ea,#f0cf78);transition:.35s ease}.mappingGrid{display:grid;grid-template-columns:1fr 80px 1fr;gap:14px;align-items:start}.mapCol{display:grid;gap:10px}.mapCard{border:1px solid #ffffff18;background:#ffffff0b;border-radius:14px;padding:11px}.mapCard.good{border-color:#43d29488;background:#43d29416}.mapCard.warn{border-color:#f2ad5588;background:#f2ad5516}.connectorCol{display:grid;place-items:center;gap:10px;padding-top:16px;color:#43d294;font-weight:900}.fieldSelect{margin:0;background:#061421;border-color:#ffffff2a}.splitFix{height:560px;display:grid;grid-template-columns:380px 1fr;gap:14px}.fixList{border:1px solid #ffffff18;border-radius:20px;background:#ffffff0a;overflow:auto;padding:10px}.fixItem{padding:11px;border-radius:14px;border:1px solid #ffffff12;background:#071827cc;margin-bottom:8px;cursor:pointer}.fixItem.active{border-color:#f0cf78;background:#f0cf7820}.fixItem.done{opacity:.55;border-color:#43d29466}.fixMap{border:1px solid #ffffff18;border-radius:20px;overflow:hidden;min-height:420px}.reviewGrid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.reviewBox{border:1px solid #ffffff18;border-radius:20px;background:#ffffff0a;padding:16px}.wizardActions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}.wizardActions .btn{min-width:120px}.miniTable{width:100%;border-collapse:collapse;font-size:12px}.miniTable th,.miniTable td{border-bottom:1px solid #ffffff16;padding:8px;text-align:left}.pill2{display:inline-flex;align-items:center;gap:6px;border:1px solid #ffffff24;border-radius:999px;padding:6px 9px;background:#ffffff0b;font-size:12px;margin:4px 4px 0 0}.dangerText{color:#ffb1bf}.okText{color:#8fffd2}.warnText{color:#ffd18d}@keyframes floatGlow{0%,100%{transform:translateY(-12px)}50%{transform:translateY(12px)}}@media(max-width:900px){.wizardShell{grid-template-columns:1fr;height:96vh}.wizardSide{display:block}.stepNav{grid-template-columns:1fr 1fr}.historyBox{display:none}.mappingGrid,.splitFix,.reviewGrid{grid-template-columns:1fr}.fixMap{height:360px}}
+ .quality{color:#ffd98a}.aiPanel{border-color:#9eeaff66;background:linear-gradient(160deg,#102a43e8,#071827d6)}.aiCards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0}.aiCard{border:1px solid #ffffff18;background:#ffffff0b;border-radius:14px;padding:9px}.aiCard b{font-size:22px;color:#f3dc8a}.aiCard span{display:block;font-size:11px;color:var(--mut);margin-top:2px}.aiOutput{margin-top:9px;max-height:260px;overflow:auto;border:1px solid #ffffff16;border-radius:14px;background:#02091480;padding:10px;font-size:12px;line-height:1.6;white-space:pre-wrap;color:#dceef8}.aiOutput h3{font-size:13px;margin:0 0 6px;color:#eaffff}.aiOutput ul{margin:6px 0 0;padding-left:18px}.aiOutput li{margin:4px 0}.aiQueryRow{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center}.aiQueryRow input{margin:0}.pill2.ai{border-color:#8eeaff66;background:#43d29418;color:#dffdf2}@media(max-width:960px){.app{grid-template-columns:1fr}.side{position:absolute;left:0;top:0;bottom:0;width:min(440px,94vw)}.status{left:18px;top:72px;right:12px;flex-wrap:wrap}.hamb{display:block}.guideGrid{grid-template-columns:1fr}.legend{width:260px}.collapsed .status{left:72px}}
+
+.syncPanel{border:1px solid #7bd7ff66;background:linear-gradient(160deg,#0f2b44e8,#061827d8);border-radius:16px;margin:12px 0;padding:12px;box-shadow:0 8px 22px #00000022}.syncPanel h2{font-size:14px;margin:0 0 8px;color:#e4f9ff}.syncGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}.syncStatus{font-size:12px;line-height:1.55;color:#b8cad8;background:#ffffff0b;border:1px solid #ffffff14;border-radius:12px;padding:8px;white-space:pre-wrap;max-height:120px;overflow:auto}.syncOk{color:#43d294}.syncWarn{color:#f0cf78}.syncBad{color:#ef5b75}.syncSmall{font-size:11px;color:#9fb3c4;line-height:1.45;margin-top:6px}.btn.blue{background:linear-gradient(180deg,#3478c7,#154875)}
+.adminBox{border:1px solid #7bd7ff66;background:linear-gradient(160deg,#0f2b44e8,#061827d8);border-radius:16px;margin:12px 0;padding:12px}.adminBox h2{font-size:14px;margin:0 0 8px;color:#e4f9ff}.adminRow{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center}.adminRow input{margin:8px 0}.adminControls.locked{display:none}.adminControls.unlocked{display:block}.btn.red{background:linear-gradient(180deg,#bd3e58,#682236)}
+/* v11｜手機優先介面優化：初始以深色地圖、陳情熱區與百大點位為主 */
+@media(max-width:760px){
+  body{background:#020914;overflow:hidden;}
+  .app{display:block;height:100dvh;}
+  #map{height:100dvh;}
+  .side{position:absolute;left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:56dvh;overflow:auto;border:1px solid #76d8ff66;border-radius:24px;padding:12px;background:linear-gradient(180deg,#092139f2,#061421f2 70%,#040b14f2);box-shadow:0 18px 60px #000b;backdrop-filter:blur(12px);}
+  body.collapsed .side{display:none;}
+  .brand{gap:10px;margin-bottom:8px;}
+  .logo{width:42px;height:42px;border-radius:14px;font-size:22px;}
+  .brand h1{font-size:16px;line-height:1.25;}
+  .brand p{display:none;}
+  .toolbar,.quick{grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;}
+  .toolbar .btn,.quick .btn,.btn{min-height:42px;padding:9px 8px;border-radius:14px;font-size:13px;}
+  .searchBox{margin:8px 0;padding:6px;border-radius:14px;}
+  .searchBox input{font-size:14px;}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0;}
+  .kpi{padding:9px;border-radius:14px;}
+  .kpi b{font-size:20px;}
+  .kpi span{font-size:11px;}
+  .section{margin:8px 0;padding:10px;border-radius:18px;}
+  .section summary{font-size:15px;}
+  .rankTools{grid-template-columns:1fr 1fr;gap:7px;}
+  .rankList{max-height:30dvh;}
+  .rankItem{grid-template-columns:44px 1fr 54px;gap:8px;padding:9px;border-radius:14px;}
+  .addr{font-size:12px;}
+  .meta{font-size:10px;}
+  .score{font-size:12px;}
+  .layerGrid{grid-template-columns:1fr;gap:7px;}
+  .layerCard{min-height:40px;font-size:13px;}
+  .legend,.legendToggle{display:none!important;}
+  .status{left:10px;right:10px;top:10px;gap:6px;align-items:flex-start;}
+  .pill{font-size:11px;padding:7px 9px;max-width:calc(100vw - 98px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .mapBtn{padding:8px 10px;border-radius:12px;min-height:36px;}
+  .hamb{display:block;left:10px;top:10px;border-radius:14px;padding:9px 11px;background:#071827ee;}
+  .collapsed .status{left:82px;right:10px;top:10px;}
+  .adminRow{grid-template-columns:1fr;gap:6px;}
+  .syncGrid{grid-template-columns:1fr 1fr;gap:8px;}
+  .syncStatus{max-height:92px;}
+  .modalCard{padding:16px;border-radius:20px;max-height:86dvh;overflow:auto;}
+  .guideGrid{grid-template-columns:1fr;}
+  .wizardModal{padding:8px;}
+  .wizardShell{width:100vw;height:100dvh;border-radius:0;grid-template-columns:1fr;}
+  .wizardMain{padding:14px;}
+  .wizardTop h2{font-size:20px;}
+}
+@media(max-width:480px){
+  .side{left:8px;right:8px;bottom:8px;max-height:52dvh;padding:10px;}
+  .status .pill:nth-of-type(2){display:none;}
+  .rankList{max-height:26dvh;}
+  .kpis{grid-template-columns:1fr 1fr;}
+  .syncGrid{grid-template-columns:1fr;}
+}
+
+</style>
+<link rel="stylesheet" href="interface.css">
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="analysis.css">
+<link rel="stylesheet" href="quarterly.css">
+</head>
+<body class="collapsed">
+<header class="topbar">
+  <a class="site-brand" href="#" aria-label="新北市噪音車治理平台首頁" id="brandHome">
+    <img class="city-emblem" src="assets/ntpc-emblem.webp" alt="新北市市徽" width="38" height="38">
+    <span>新北市噪音車決策平台<small>環境管理 / 決策中心</small></span><span class="gis-badge">GIS</span>
+  </a>
+  
+  <div class="header-tools"><div id="headerSearch"></div><div class="data-updated" id="dataUpdatedStatus" role="status">資料更新：<time id="dataUpdatedAt">讀取中</time></div></div>
+</header>
+
+
+
+<div class="map-caption"><span class="caption-kicker">NOISE MONITORING</span><h2 id="captionTitle">一張地圖，掌握全市熱區。</h2><p id="captionText">從陳情分布到設備疊圖，聚焦下一步勤務配置。</p></div>
+<footer class="map-footer"><span id="uiDataStatus">資料載入中</span><span id="uiFilterStatus">全新北市 · 全部年份</span><span id="coordinateNote"></span></footer>
+
+<div class="wizardModal" id="importWizard">
+  <div class="wizardShell">
+    <aside class="wizardSide">
+      <div><div class="wizardTitle">匯入中心</div><div class="wizardSub">大型引導式流程，先檢查、再配對、可糾錯、可復原。</div></div>
+      <div class="stepNav">
+        <button class="stepBtn active" data-step="1">1 拖曳上傳<span>Excel / CSV / JSON</span></button>
+        <button class="stepBtn" data-step="2">2 欄位配對<span>系統自動判讀，可手動修正</span></button>
+        <button class="stepBtn" data-step="3">3 地址糾錯<span>看文字，點地圖，補座標</span></button>
+        <button class="stepBtn" data-step="4">4 確認匯入<span>建立紀錄，可一鍵撤銷</span></button>
+      </div>
+      <div class="historyBox"><b>歷史匯入紀錄</b><p class="wizardSub">匯錯檔案不用怕，這裡有後悔藥。</p><div class="historyList" id="importHistoryList"></div></div>
+    </aside>
+    <section class="wizardMain">
+      <div class="wizardTop"><div><h2 id="wizardHeading">拖曳式檔案上傳</h2><div class="hint" id="wizardHint">請將檔案拖曳到下方區塊，或點擊選擇檔案。</div></div><button class="wizardClose" id="btnCloseImportWizard">關閉</button></div>
+      <div class="wizardContent">
+        <div class="wizardStep active" data-panel="1">
+          <input class="hiddenFile" type="file" id="importFile" accept=".xlsx,.xls,.csv,.json" aria-label="importFile">
+          <div class="dropZone" id="dropZone"><div class="dropInner"><div class="dropIcon">⇪</div><h2>請將 Excel 檔案拖曳至此</h2><p class="hint">支援 .xlsx / .xls / .csv / .json。上傳後會先做資料健康度掃描，不會立刻寫入系統。</p><button class="btn green" id="btnPickFile">選擇檔案</button></div></div>
+          <div id="scanResult" style="display:none"><h2 style="margin-top:18px">資料健康度掃描</h2><div class="progress"><i id="scanBar"></i></div><div class="scanGrid"><div class="scanCard"><b id="scanTotal">0</b><span>共偵測資料</span></div><div class="scanCard"><b class="okText" id="scanExact">0</b><span>已有座標</span></div><div class="scanCard"><b class="warnText" id="scanFuzzy">0</b><span>地址模糊待確認</span></div></div><p class="hint" id="scanText"></p></div>
+        </div>
+        <div class="wizardStep" data-panel="2"><div class="mappingGrid"><div><h2>您的檔案欄位</h2><div class="mapCol" id="sourceFields"></div></div><div class="connectorCol" id="fieldConnectors"></div><div><h2>系統需要欄位</h2><div class="mapCol" id="systemFields"></div></div></div></div>
+        <div class="wizardStep" data-panel="3"><div class="splitFix"><div><h2>待處理清單</h2><p class="hint">點左側地址，再到右側地圖點一下正確位置；系統會自動跳下一筆。</p><div class="fixList" id="fixList"></div></div><div><h2>地址糾錯地圖</h2><div class="fixMap" id="correctionMap"></div></div></div></div>
+        <div class="wizardStep" data-panel="4"><div class="reviewGrid"><div class="reviewBox"><h2>匯入確認</h2><p id="reviewText" class="hint"></p><div id="reviewChips"></div><table class="miniTable" id="reviewTable"></table></div><div class="reviewBox"><h2>防呆與復原</h2><p class="hint">本次匯入會建立批次 ID。若匯錯檔案，可從左側「歷史匯入紀錄」直接撤銷該批次，不影響原始內建資料。</p><div class="scanCard"><b id="reviewBatchCount">0</b><span>即將寫入筆數</span></div></div></div></div>
+      </div>
+      <div class="wizardActions"><button class="btn gray" id="btnWizardPrev">上一步</button><button class="btn" id="btnWizardNext">下一步</button><button class="btn green" id="btnWizardCommit" style="display:none">確認匯入</button></div>
+    </section>
+  </div>
+</div>
+
+
+
+
+<nav class="dashboard-nav" aria-label="主要功能"><small>工作選單</small><a href="/" class="nav-item" style="font-weight:800;color:#12646a;text-decoration:none">百大建議點位</a><button type="button" class="nav-item active" data-panel="map"><span aria-hidden="true">▦</span>總覽儀表板</button><button type="button" class="nav-item" data-panel="layers"><span aria-hidden="true">⌖</span>地圖設定</button><button type="button" class="nav-item" data-panel="planning"><span aria-hidden="true">▥</span>勤務規劃</button><button type="button" class="nav-item" data-panel="summary"><span aria-hidden="true">▤</span>資料彙整</button><button type="button" class="nav-item" data-panel="data"><span aria-hidden="true">⚙</span>資料管理</button><div class="nav-note">GIS 決策支援</div></nav><main class="dashboard" id="dashboard"><section class="dashboard-heading"><div><h1>綜合決策總覽</h1><p>整合陳情分布、歷史監測點位與路段建議</p></div><div class="dashboard-filters" id="dashboardFilters"><label class="year-control" for="yearFilter">資料年份<span id="dashboardYear"></span></label><button class="btn primary" id="dashboardPrint">列印決策畫面</button></div></section><div class="startup-status" id="startupStatus" role="status" aria-live="polite"><span id="startupMessage">正在載入地圖與資料…</span><button id="startupRetry" type="button" hidden>重新載入</button></div><noscript><p class="startup-status">請啟用瀏覽器 JavaScript，才能操作地圖與查詢資料。</p></noscript><section id="publicStatsCard" class="public-stats-card" hidden><h2>局端核准公開彙整</h2><p id="publicStatsNotice"></p><div id="publicStatsTable" class="sec-scroll"></div></section><section class="dashboard-kpis" id="dashboardKpis" aria-label="目前範圍資料統計"></section><section class="dashboard-grid"><section class="dashboard-map card" id="dashboardMap"><section class="viewbar" aria-label="地圖檢視切換">
+  <div class="view-heading"><span class="live-dot"></span><strong id="viewTitle">全市陳情熱區</strong><span class="view-subtitle">熱區判讀與設備布點</span></div>
+  <div class="map-view-controls">
+    <label class="map-district" for="districtFilter">行政區<span id="mapDistrictControl"><select id="districtFilter" aria-label="選擇行政區"><option value="">全新北市</option><option value="板橋區">板橋區</option><option value="三重區">三重區</option><option value="中和區">中和區</option><option value="永和區">永和區</option><option value="新莊區">新莊區</option><option value="新店區">新店區</option><option value="土城區">土城區</option><option value="蘆洲區">蘆洲區</option><option value="汐止區">汐止區</option><option value="樹林區">樹林區</option><option value="淡水區">淡水區</option><option value="三峽區">三峽區</option><option value="林口區">林口區</option><option value="五股區">五股區</option><option value="泰山區">泰山區</option><option value="鶯歌區">鶯歌區</option><option value="八里區">八里區</option><option value="瑞芳區">瑞芳區</option><option value="深坑區">深坑區</option><option value="石碇區">石碇區</option><option value="坪林區">坪林區</option><option value="三芝區">三芝區</option><option value="石門區">石門區</option><option value="金山區">金山區</option><option value="萬里區">萬里區</option><option value="平溪區">平溪區</option><option value="雙溪區">雙溪區</option><option value="貢寮區">貢寮區</option><option value="烏來區">烏來區</option></select></span></label>
+    <div class="view-presets" role="group" aria-label="地圖顯示模式"><button type="button" class="view-tab" data-mode="heat" aria-pressed="false">陳情熱區</button><button type="button" class="view-tab" data-mode="overlay" aria-pressed="false">設備疊圖</button></div>
+    <span class="custom-mode" id="customMode" hidden>自訂圖層</span><button type="button" id="mapExpand" class="map-expand" aria-pressed="false">放大檢視</button>
+  </div>
+</section>
+<p id="publicAccessNotice" class="public-access-notice" hidden></p><div class="map-query-bar">
+  <p id="mapQueryStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+  <div class="map-query-actions"><button type="button" id="clearSearch" disabled>清除搜尋</button><button type="button" id="resetFilters">重設篩選</button><button type="button" id="fitSelection">定位目前範圍</button><button type="button" id="uiZoomIn" aria-label="放大比例尺" title="放大比例尺">＋</button><button type="button" id="uiZoomOut" aria-label="縮小比例尺" title="縮小比例尺">−</button></div>
+</div><div id="mapSourceStatus" class="map-source-status" role="status"></div><div class="map-workspace" id="mapWorkspace"><aside class="side" id="detailPanel" aria-labelledby="panelTitle" hidden>
+<div class="panel-heading"><h2 id="panelTitle" tabindex="-1">功能設定</h2><button type="button" class="btn gray" id="btnCollapse">關閉</button></div>
+    <div class="searchBox"><input id="searchInput" placeholder="搜尋行政區、路段、地址或排名…" aria-label="searchInput"><button id="btnSearch">搜尋</button></div>
+
+
+
+    <details class="section" open=""><summary>圖層與底圖</summary>
+      <div class="hint">虛線圖示為近似／待確認位置。涵蓋圈僅繪製來源附座標或已校正的點位。</div>
+      <label class="coordinate-scope" for="coordinateScope">點位精度<select id="coordinateScope"><option value="all">全部資料（含近似位置）</option><option value="sourced">僅來源附座標／已校正</option></select></label><label class="layerCard boundary-control"><input type="checkbox" id="uiBoundary" checked aria-label="行政區界">行政區界</label><div class="layerGrid" id="layerGrid">
+        <label class="layerCard"><input type="checkbox" checked data-layer="heat">陳情熱顯像</label>
+        <label class="layerCard"><input type="checkbox" checked data-layer="complaintBuffer">陳情熱區500公尺延伸</label>
+        <label class="layerCard"><input type="checkbox" data-layer="central">中央陳情點</label>
+        <label class="layerCard"><input type="checkbox" data-layer="complaintGap">500公尺缺口（原始估算）</label>
+        <label class="layerCard"><input type="checkbox" data-layer="local">市政信箱1999陳情點</label>
+        <label class="layerCard"><input type="checkbox" data-layer="police">警察稽查案件</label>
+        <label class="layerCard"><input type="checkbox" data-layer="mobileWeiYu">移動｜衛宇</label>
+        <label class="layerCard"><input type="checkbox" data-layer="mobileLienYun">移動｜聯韻</label>
+        <label class="layerCard"><input type="checkbox" data-layer="fixedChunghwa">固定｜中華電信</label>
+        <label class="layerCard"><input type="checkbox" data-layer="fixedWeiYu">固定｜衛宇</label>
+        <label class="layerCard"><input type="checkbox" data-layer="coverage">500公尺涵蓋圈</label>
+        <label class="layerCard"><input type="checkbox" checked data-layer="candidates">百大建議點位</label>
+      <label class="layerCard"><input type="checkbox" data-layer="fixedOther">固定式｜其他廠商</label><label class="layerCard"><input type="checkbox" data-layer="mobileOther">移動式｜其他廠商</label></div><div class="map-style-settings"><label class="hint">底圖樣式</label><select id="basemap" aria-label="basemap"><option value="light" selected>淺色地圖｜國土測繪中心</option><option value="dark">深色地圖</option><option value="osm">街道路網｜臺灣通用電子地圖</option><option value="sat">衛星影像</option></select>
+      <label class="hint">陳情熱顯版本</label><select id="heatMode" aria-label="heatMode"><option value="standard">標準熱顯｜黃橙紅</option><option value="soft">柔和版｜淺色地圖｜國土測繪中心</option><option value="core">核心熱區｜強化紅區</option></select>
+      <select id="yearFilter" aria-label="yearFilter"><option value="">全部年份</option></select></div>
+    </details>
+
+
+
+    <details class="section importPanel" open=""><summary>管理作業</summary>
+      
+
+      
+      
+      <div id="adminControls" class="adminControls unlocked">
+        <button type="button" class="btn full blue" id="btnSaveInternal">保存資料並重算百大</button><div class="quarter-entry"><h2>季度百大建議點位</h2><p class="hint">更新路段底稿、檢核計分、比較前季，確認後發布至勤務規劃。</p><button type="button" class="btn full green" id="btnQuarterly">開啟季度產製管理</button></div>
+    <details class="management-insights" open=""><summary>資料檢核與主管摘要</summary>
+      <div class="hint">整合資料品質、百大推薦理由、勤務建議、主管摘要與 LINE Bot 查詢預覽。正式執法仍需人工確認。</div>
+      <div class="aiCards">
+        <div class="aiCard"><b id="aiAvgConfidence">-</b><span>座標平均信心</span></div>
+        <div class="aiCard"><b id="aiNeedReview">-</b><span>需人工確認</span></div>
+        
+        
+      </div>
+      <div class="syncGrid">
+        <button class="btn blue" id="btnAiHealth">資料健檢</button>
+        
+        <button class="btn gray" id="btnAiReport">主管摘要</button>
+        <button class="btn gray" id="btnAiCopy">複製摘要</button>
+      </div>
+      <div class="aiQueryRow">
+        <input type="text" id="aiLineQuery" placeholder="LINE預覽：本週建議點位、淡水區前10、資料健康度、長官版摘要" aria-label="LINE回覆預覽查詢">
+        <button class="btn" id="btnAiLinePreview">預覽</button>
+      </div>
+      <div class="aiOutput" id="aiOutput">可檢核資料品質或產生主管摘要。</div>
+    </details>
+
+
+        <button class="btn full green importLaunch" id="btnImportCenter">開啟匯入中心</button>
+        <div class="admin-export"><label for="adminExportType">匯出項目</label><select id="adminExportType"><option value="candidate-csv">百大CSV（目前瀏覽器資料）</option><option value="ranking-xlsx">百大Excel（伺服器資料）</option><option value="gap-csv">陳情缺口CSV</option><option value="backup-json">完整備份JSON</option></select><button type="button" class="btn gray" id="btnAdminExport">匯出所選資料</button></div>
+        <p class="hint">匯入流程：拖曳 Excel/CSV/JSON → 健康掃描 → 欄位配對 → 地址糾錯 → 確認匯入。</p>
+        <details class="coordinate-editor" id="coordinateEditor">
+  <summary>座標校正</summary>
+  <p class="hint">依現勘GPS或原始清冊校正，座標使用WGS84。近似位置不等於實際架設點。</p>
+  <label for="coordinateRecordSearch">找資料ID、路段或地址</label><input id="coordinateRecordSearch" type="search" placeholder="例如 P03340、北宜路" autocomplete="off">
+  <label for="coordinateTarget">選擇點位</label><select id="coordinateTarget"><option value="">請先搜尋或點選地圖點位</option></select>
+  <form id="coordinateForm" hidden>
+    <p id="coordinateOriginal" class="hint"></p>
+    <label for="coordinateLat">緯度</label><input id="coordinateLat" inputmode="decimal" required placeholder="25.0123456">
+    <label for="coordinateLng">經度</label><input id="coordinateLng" inputmode="decimal" required placeholder="121.4567890">
+    <label for="coordinateEvidence">校正依據</label><select id="coordinateEvidence"><option value="">請選擇</option><option value="現勘GPS">現勘GPS</option><option value="原始清冊">原始清冊附座標</option><option value="地圖人工核對">地圖人工核對</option></select>
+    <label for="coordinateMemo">來源或查核備註</label><input id="coordinateMemo" maxlength="240" required placeholder="清冊名稱、現勘日期或核對依據">
+    <div class="coordinate-actions"><button type="button" class="btn gray" id="coordinatePreview">預覽位置</button><button type="submit" class="btn green" id="coordinateSave">儲存校正</button><button type="button" class="btn gray" id="coordinateUndo" hidden>復原原座標</button></div>
+  </form>
+  <p id="coordinateEditStatus" class="hint" role="status"></p>
+  <p class="hint">校正儲存在目前瀏覽器，可匯出備份；不會直接改寫Sheet。原始排行分數與涵蓋距離尚未重算。</p>
+</details>
+<div class="syncPanel">
+          <h2>Google Sheet 連動</h2>
+          <div class="hint">同步來源紀錄；季度百大請使用上方產製管理，發布版本不受同步覆寫。</div>
+          <div class="syncGrid">
+            
+            <button class="btn blue" id="btnSheetTest">檢查連線</button>
+            <button class="btn green" id="btnSheetPublish">寫入資料</button>
+            <button class="btn green" id="btnSheetSync">同步來源資料</button>
+          </div>
+          <div class="syncGrid">
+            <button class="btn gray" id="btnOpenGoogleSheet">開啟 Sheet</button>
+            <button class="btn gray" id="btnDownloadTemplate">下載範本</button>
+            
+            
+          </div>
+          <div id="syncStatus" class="syncStatus">可匯入資料、重新計分及匯出。</div>
+          <div class="syncSmall">Sheet 分頁：監測點位匯入、陳情案件匯入、百大排行輸出、系統設定。資料欄位請維持範本表頭。</div>
+        </div>
+      </div>
+    </details>
+    <p class="hint quality" id="quality"></p>
+  </aside><div class="map-stage" id="mapStage"><div class="app">
+  
+  <main><div id="map" aria-label="新北市噪音車管制地圖"></div></main>
+</div></div></div><div class="map-card-foot"><span class="map-symbols"><span>熱區強度 <i></i> 高</span><span><b class="swatch fixed"></b>固定式</span><span><b class="swatch mobile"></b>移動式</span><span><b class="swatch candidate"></b>建議點位</span></span><span id="dashboardScope">全新北市</span></div></section><section class="dashboard-planning card" id="planningOverview" aria-labelledby="planningTitle">
+<header><div><h2 id="planningTitle" tabindex="-1">勤務規劃</h2><p id="planningScope"></p></div><div class="rankTools"><select id="rankLimit" aria-label="建議點位顯示範圍"><option value="10">前10名</option><option value="20">前20名</option><option value="50">前50名</option><option value="100" selected>前100名</option></select><select id="gradeFilter" aria-label="建議點位分級"><option value="">全部分級</option><option value="S">S級</option><option value="A">A級</option><option value="B">B級</option><option value="C">C級</option></select></div></header>
+<div class="planning-counts" id="planningCounts" aria-label="勤務規劃數量統計"></div>
+<section class="planning-recommendations" aria-label="建議點位清單"><h3>建議點位清單</h3><p class="planning-note">點選「點位明細」查看陳情量、建議原因與位置；待補資料會在清單標示，須先現勘。</p><div class="table-scroll candidate-table-scroll"><table class="planning-table"><thead><tr><th>排名</th><th>行政區／路段</th><th>分級</th><th>勤務建議</th><th>加權分數</th><th>操作</th></tr></thead><tbody id="dashboardRankRows"></tbody></table></div><p id="rankingScopeNote" class="planning-note"></p></section>
+</section>
+<section class="data-summary card" id="dataSummary" aria-labelledby="summaryTitle">
+<header><div><h2 id="summaryTitle" tabindex="-1">資料彙整</h2><a href="/ui/monitor-11510.html">查看115年執行成效（月別及廠商）</a><p id="summaryScope"></p></div><span class="summary-unit">統計單位：來源紀錄筆數</span></header>
+<div class="summary-tabs" role="tablist" aria-label="資料分類">
+<button type="button" role="tab" id="summaryTab-complaint" data-summary-tab="complaint" aria-selected="true" aria-controls="summaryPanel" tabindex="0">陳情紀錄 <span></span></button>
+<button type="button" role="tab" id="summaryTab-monitor" data-summary-tab="monitor" aria-selected="false" aria-controls="summaryPanel" tabindex="-1">架設紀錄 <span></span></button>
+<button type="button" role="tab" id="summaryTab-police" data-summary-tab="police" aria-selected="false" aria-controls="summaryPanel" tabindex="-1">稽查紀錄 <span></span></button>
+<button type="button" role="tab" id="summaryTab-other" data-summary-tab="other" aria-selected="false" aria-controls="summaryPanel" tabindex="-1" hidden>其他資料 <span></span></button>
+</div>
+<div id="summaryPanel" class="summary-panel" role="tabpanel" aria-labelledby="summaryTab-complaint" data-category="complaint">
+<div class="summary-subhead"><h3 id="summaryCategoryTitle">陳情紀錄</h3><label id="summarySubtypeControl" for="summarySubtype">細項<select id="summarySubtype"></select></label></div>
+<p id="summaryCategoryNote" class="planning-note"></p><div class="summary-metrics" id="summaryMetrics"></div>
+<section class="analysis-workspace" id="analysisWorkspace" aria-label="年份與行政區地圖分析">
+<div class="analysis-filterbar">
+<div class="analysis-intro"><div><span class="analysis-kicker">地圖分析</span><h3>勾選範圍，直接看地圖</h3></div><button type="button" id="analysisReset" class="text-button">重設分析</button></div>
+<div class="analysis-filterrow"><span class="analysis-filterlabel" id="analysisYearLabel">年份</span><div id="analysisYears" class="analysis-checks" role="group" aria-labelledby="analysisYearLabel"></div></div>
+<div class="analysis-filterrow"><span class="analysis-filterlabel" id="analysisDistrictLabel">行政區</span><div class="analysis-district-area"><div id="analysisDistricts" class="analysis-checks" role="group" aria-labelledby="analysisDistrictLabel"></div><button type="button" id="analysisDistrictMore" class="text-button" aria-expanded="false">展開29區</button></div></div>
+<div class="analysis-modebar"><div class="analysis-segment" role="group" aria-label="分析方式"><button type="button" data-analysis-mode="count" aria-pressed="true">數量分布</button><button type="button" data-analysis-mode="compare" aria-pressed="false">跨年比較</button></div><div class="analysis-comparison" id="analysisCompareControls" hidden><label>基準年<select id="analysisFrom" aria-label="比較基準年"></select></label><span class="analysis-arrow" aria-hidden="true">→</span><label>比較年<select id="analysisTo" aria-label="比較年度"></select></label><button type="button" id="analysisSwap" title="交換基準年與比較年" aria-label="交換比較年份">⇄</button><label class="analysis-period-label">口徑<select id="analysisPeriod"><option value="common">共同月份與來源</option><option value="all">年度全部紀錄</option></select></label></div></div>
+</div>
+<div class="analysis-scopebar"><p id="analysisScope" role="status" aria-live="polite"></p><span id="analysisCount"></span></div>
+<div class="analysis-body">
+<div class="analysis-map-card"><div class="analysis-map-toolbar"><h4 id="analysisMapTitle">行政區資料分布</h4><div><label><input type="checkbox" id="analysisPoints">資料點</label><label><input type="checkbox" id="analysisBasemap">道路底圖</label><button type="button" id="analysisFit">範圍</button><button type="button" id="analysisExpand" aria-pressed="false">放大地圖</button></div></div><div class="analysis-map-stage"><div id="summaryMap" role="region" aria-label="年份行政區資料分析地圖"></div><div class="analysis-map-empty" id="analysisMapEmpty" hidden></div><div class="analysis-map-legend" id="analysisLegend"></div></div><p id="analysisCoordinateNote" class="analysis-footnote"></p></div>
+<aside class="analysis-results"><div class="analysis-results-head"><div><span class="analysis-kicker">行政區數據</span><h4 id="analysisResultTitle">所選年份合計</h4></div><button type="button" id="analysisExport" class="text-button">下載表格</button></div><div id="analysisTotals" class="analysis-totals"></div><p id="analysisPeriodNote" class="analysis-period-note"></p><div class="analysis-results-scroll"><table class="analysis-table"><thead id="analysisTableHead"></thead><tbody id="analysisTableBody"></tbody></table></div><p class="analysis-footnote">點行政區可在地圖查看明細。0 表示所選來源內無紀錄；統計單位為筆。</p></aside>
+</div><div id="analysisDataNote" class="analysis-data-note"></div>
+</section>
+<section class="summary-group-section"><h3 id="summaryGroupTitle">年度及來源彙整</h3><div class="table-scroll"><table class="summary-table"><thead id="summaryGroupHead"></thead><tbody id="summaryGroupRows"></tbody></table></div></section>
+<div id="complaintAnalysis" class="complaint-analysis"><aside class="planning-districts" aria-label="行政區陳情排行"><div class="planning-subhead"><h3>行政區陳情排行</h3><button id="districtRankMore" class="text-button" type="button" aria-expanded="false">展開全部</button></div><p class="planning-note">按陳情資料點數排序</p><div id="districtRanking"></div></aside><section class="planning-roads" aria-label="路段統計"><div class="planning-subhead"><h3>路段統計</h3><span>陳情資料點前10筆</span></div><div class="table-scroll"><table class="planning-table"><thead><tr><th>序</th><th>行政區／路段</th><th>陳情資料點</th><th>操作</th></tr></thead><tbody id="roadStatsRows"></tbody></table></div><p id="roadStatsNote" class="planning-note"></p></section></div>
+<section class="summary-records"><div class="summary-subhead"><h3>紀錄清單</h3><span id="summaryRecordCount"></span></div><div class="table-scroll"><table class="summary-table"><thead><tr><th>年份</th><th>來源／型態</th><th>行政區</th><th>路段／位置</th><th>操作</th></tr></thead><tbody id="summaryRecordRows"></tbody></table></div><div class="summary-pagination"><button type="button" id="summaryPrev">上一頁</button><span id="summaryPage" role="status"></span><button type="button" id="summaryNext">下一頁</button></div></section>
+</div></section></section></main><script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet-heat.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="vendor/xlsx.full.min.js"></script>
+
+<script src="geo/ntpc-boundaries.js"></script>
+<script src="coordinates.js"></script><script src="summary-model.js"></script><script src="analysis-model.js"></script><script src="planning-model.js"></script><script src="app.js"></script><script src="interface.js"></script><script src="dashboard.js"></script><script src="analysis.js"></script><script src="summary.js"></script>
+<script src="/quarterly.js"></script><script src="/boot-status.js"></script><script>window.ntpcBoot.ready(startupWarnings);const panel=new URLSearchParams(location.search).get('view');if(['data','summary','planning','layers'].includes(panel))window.ntpcInterface.openPanel(panel);</script></body></html>

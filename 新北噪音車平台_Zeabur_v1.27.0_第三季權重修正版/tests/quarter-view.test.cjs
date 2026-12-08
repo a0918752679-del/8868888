@@ -1,0 +1,68 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const temp=fs.mkdtempSync(path.join(os.tmpdir(),'ntpc-quarter-view-'));
+process.env.BUSINESS_DATA_DIR=path.join(temp,'points');process.env.QUARTER_DATA_DIR=path.join(temp,'quarters');
+process.env.PRIVATE_WORKSPACE='false';process.env.WORKSPACE_PASSWORD='ignored-old-setting';process.env.ADMIN_PASSWORD='ignored-old-admin-setting';
+const {app}=require('../server');
+test('quarterly views, evidence, original comparison and business boundaries',async t=>{
+ const server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});
+ t.after(async()=>{await new Promise(resolve=>server.close(resolve));fs.rmSync(temp,{force:true,recursive:true});});
+ const base='http://127.0.0.1:'+server.address().port, get=(url,options)=>fetch(base+url,options);
+ for (const file of ['leaflet.css','leaflet.js','leaflet-heat.js','topojson-client.min.js','xlsx.full.min.js','images/marker-icon.png','images/marker-icon-2x.png','images/marker-shadow.png','images/layers.png','images/layers-2x.png']) {
+   const response=await get('/vendor/'+file);
+   assert.equal(response.status,200,file);
+   const bytes=Buffer.from(await response.arrayBuffer());
+   assert.ok(bytes.length>0,file);
+   if(file.endsWith('.css'))assert.match(response.headers.get('content-type'),/text\/css/);
+   if(file.endsWith('.png'))assert.equal(bytes.readUInt32BE(),0x89504e47,file);
+ }
+ const c=await(await get('/api/top100')).json();assert.deepEqual(c.seasons.map(v=>v.rows.length),[100,100,100]);
+ const [a,b,last]=c.seasons.map(s=>new Map(s.rows.map(r=>[r.key,r])));
+ assert.equal([...b.keys()].filter(k=>a.has(k)).length,16);assert.equal([...last.keys()].filter(k=>b.has(k)).length,12);
+ const diff=await(await get('/api/top100/original-comparison')).json();assert.equal(diff.filter(x=>x.status==='新增').length,64);assert.equal(diff.filter(x=>x.status==='移除').length,61);
+ const detail=async(s,key)=>(await get('/api/top100/point?'+new URLSearchParams({season:s,key}))).json();
+ const top=await detail('115-3','淡水區|淡金路五段');assert.equal(top.score,50);assert.equal(top.groups[0].scores.length,6);
+ assert.equal(top.groups[0].scores[0][2],35);
+ assert.equal(top.groups[1].title,'中央檢舉網收件');
+ assert.equal(top.groups[1].items.slice(0,3).reduce((a,b)=>a+parseInt(b[1],10),0),32);
+ assert.deepEqual(top.groups[0].scores.map(x=>x[1]),[35,20,15,15,10,5]);
+ const impact=top.groups.find(g=>g.title==='同季納入執行成效前後');
+ assert.match(impact.items[0][1],/第2名，35.00分/);
+ assert.match(impact.items[1][1],/第1名，50.00分/);
+ const removed=await detail('115-3','板橋區|縣民大道');assert.equal(removed.rank,211);assert.equal(removed.listed,false);assert.equal(await detail('115-1','無|無'),null);
+ const headers={'X-Forwarded-Host':'test.zeabur.app','X-Forwarded-Proto':'https'};
+ for(const url of ['/operations','/api/data','/api/quarters','/api/quarters/backup','/api/quarters/template.xlsx','/api/export/ranking.xlsx']){
+   const response=await get(url,{headers});
+   assert.equal(response.status,200,url);
+   assert.equal(response.headers.get('www-authenticate'),null,url);
+   await response.arrayBuffer();
+ }
+ const post=(url,payload)=>get(url,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ assert.equal((await post('/api/internal/data',{})).status,400);
+ for(const url of ['/security.js','/api/security','/data.js','/api/accounts','/auth/session','/api/security/audit'])assert.equal((await get(url)).status,404);
+ const data=await(await get('/api/data',{headers})).json();assert.equal(data.data.points.length,6919);
+ const integrated=data.data.points.filter(p=>p.source?.endsWith('(聯韻).xlsx')||p.source?.endsWith('(衛宇).xlsx'));
+ assert.equal(integrated.filter(p=>p.id.startsWith('Q3MON-')).length,917);
+ assert.equal(integrated.filter(p=>p.id.startsWith('Q3FIX-')).length,337);
+ assert.equal(integrated.filter(p=>p.id.startsWith('Q3FIX-')&&p.month===10).length,0);
+ assert.equal(integrated.filter(p=>p.vendor==='聯韻'&&p.month>=8).reduce((n,p)=>n+p.人工篩選告發數,0),49);
+ assert.ok(integrated.filter(p=>p.id.startsWith('Q3FIX-')).every(p=>p.vendor==='衛宇'));
+ const performance=await get('/ui/monitor-11510.html');
+ assert.equal(performance.status,200);assert.match(await performance.text(),/年度累計至10月底/);
+ const batch=data.data.points.filter(p=>p.id.startsWith('Q3CENTRAL-'));
+ assert.equal(batch.length,1218);assert.equal(new Set(batch.map(p=>p.案號)).size,1218);
+ assert.equal(batch.reduce((sum,p)=>sum+p.中央檢舉量,0),1205);
+ assert.equal(data.data.candidates[0].score,50);
+ const stateFile=path.join(process.env.BUSINESS_DATA_DIR,'business-state.json'),time=fs.statSync(stateFile).mtimeMs;
+ await get('/');await get('/api/top100');await get('/api/data',{headers});assert.equal(fs.statSync(stateFile).mtimeMs,time);
+ const s=await(await get('/api/quarters',{headers})).json();assert.equal(s.draft.rows.length,554);
+ const row={...s.draft.rows[0],source:'免密匯入測試'};
+ const imported=await post('/api/quarters/draft',{mode:'upsert',revision:s.revision,rows:[row]});
+ assert.equal(imported.status,200);
+ const draft=(await imported.json()).draft;
+ assert.equal(draft.rows.find(r=>r.district===row.district&&r.road===row.road).source,row.source);
+ const edited={...data.data.points[0],workspaceTest:'免密編輯'};
+ const saved=await post('/api/internal/data',{data:{...data.data,points:[edited,...data.data.points.slice(1)]}});
+ assert.equal(saved.status,200);
+ assert.equal((await saved.json()).data.points.find(p=>p.id===edited.id).workspaceTest,'免密編輯');
+});

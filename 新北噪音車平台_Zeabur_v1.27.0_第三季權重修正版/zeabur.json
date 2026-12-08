@@ -1,0 +1,7 @@
+{
+  "buildCommand": "npm ci --omit=dev --no-audit --no-fund --registry=https://registry.npmjs.org && npm run verify:release",
+  "startCommand": "npm start",
+  "healthCheck": {
+    "path": "/api/health"
+  }
+}
